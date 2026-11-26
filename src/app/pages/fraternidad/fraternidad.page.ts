@@ -4,6 +4,8 @@ import { IonBadge, IonContent, IonItem, IonLabel, IonList, IonSelect, IonSelectO
 import { CabeceraComponent } from '../../components/cabecera.component';
 import { ChartComponent } from '../../components/chart.component';
 import { TablaMensualComponent } from '../../components/tabla-mensual.component';
+import { ExportarComponent } from '../../components/exportar.component';
+import { reporteDistrito } from '../../core/reportes';
 import { DataService } from '../../core/data.service';
 import { Fraternidad, MESES, colorFrat, nombreFrat } from '../../core/models';
 import { Datos, calcular } from '../../core/stats';
@@ -24,6 +26,7 @@ import { Datos, calcular } from '../../core/stats';
     CabeceraComponent,
     ChartComponent,
     TablaMensualComponent,
+    ExportarComponent,
   ],
   template: `
     <app-cabecera [titulo]="nombre()"></app-cabecera>
@@ -42,6 +45,7 @@ import { Datos, calcular } from '../../core/stats';
               <ion-select-option [value]="a">{{ a }}</ion-select-option>
             }
           </ion-select>
+          <app-exportar [reporte]="reporte()"></app-exportar>
         </div>
 
         @if (cargando()) {
@@ -149,6 +153,19 @@ export class FraternidadPage {
   resumen = computed(() => {
     const d = this.datos();
     return d ? calcular(d, [this.frat()], this.anio()) : null;
+  });
+
+  /** Reporte para descargar en Excel o PDF. */
+  reporte = computed(() => {
+    const r = this.resumen();
+    if (!r) return null;
+    return reporteDistrito(r, {
+      titulo: 'Reporte de ' + this.nombre(),
+      subtitulo: `Distrito · Año ${this.anio()}`,
+      anio: this.anio(),
+      fraternidades: [this.frat()],
+      archivo: `reporte-${this.frat()}-${this.anio()}`,
+    });
   });
 
   graficoSectores = computed(() => {

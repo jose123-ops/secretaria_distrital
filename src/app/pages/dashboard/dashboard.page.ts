@@ -3,6 +3,8 @@ import { IonContent, IonSelect, IonSelectOption, IonSpinner } from '@ionic/angul
 import { CabeceraComponent } from '../../components/cabecera.component';
 import { ChartComponent } from '../../components/chart.component';
 import { TablaMensualComponent } from '../../components/tabla-mensual.component';
+import { ExportarComponent } from '../../components/exportar.component';
+import { reporteDistrito } from '../../core/reportes';
 import { AuthService } from '../../core/auth.service';
 import { DataService } from '../../core/data.service';
 import { MESES, PALETA, colorFrat, nombreFrat } from '../../core/models';
@@ -11,7 +13,7 @@ import { Datos, calcular } from '../../core/stats';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [IonContent, IonSelect, IonSelectOption, IonSpinner, CabeceraComponent, ChartComponent, TablaMensualComponent],
+  imports: [IonContent, IonSelect, IonSelectOption, IonSpinner, CabeceraComponent, ChartComponent, TablaMensualComponent, ExportarComponent],
   template: `
     <app-cabecera titulo="Resumen general"></app-cabecera>
     <ion-content>
@@ -44,6 +46,7 @@ import { Datos, calcular } from '../../core/stats';
               <ion-select-option [value]="a">{{ a }}</ion-select-option>
             }
           </ion-select>
+          <app-exportar [reporte]="reporte()"></app-exportar>
         </div>
 
         @if (cargando()) {
@@ -183,6 +186,21 @@ export class DashboardPage {
   resumen = computed(() => {
     const d = this.datos();
     return d ? calcular(d, this.fratsSel(), this.anio()) : null;
+  });
+
+  /** Reporte para descargar en Excel o PDF (según los filtros elegidos). */
+  reporte = computed(() => {
+    const r = this.resumen();
+    if (!r) return null;
+    const fr = this.fratsSel();
+    const quien = fr.length === 1 ? nombreFrat(fr[0]) : 'Todas las fraternidades';
+    return reporteDistrito(r, {
+      titulo: 'Reporte general del distrito',
+      subtitulo: `${quien} · Año ${this.anio()}`,
+      anio: this.anio(),
+      fraternidades: fr,
+      archivo: `reporte-distrito-${fr.length === 1 ? fr[0] : 'todas'}-${this.anio()}`,
+    });
   });
 
   // ---- Gráficos ----

@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "sistema de secretaria": "sistema-secretaria-distrital",
+    "default": "sistema-secretaria-distrital"
+  },
+  "targets": {},
+  "etags": {}
+}

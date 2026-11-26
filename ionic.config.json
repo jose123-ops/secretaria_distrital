@@ -1,0 +1,8 @@
+
+{
+  "name": "secretaria-distrital",
+  "type": "angular",
+  "integrations": {
+    "capacitor": {}
+  }
+}

@@ -29,6 +29,8 @@ import { UiService } from '../../core/ui.service';
 import { fechaCorta, hoyISO } from '../../core/utils';
 import { TablaMensualComponent } from '../../components/tabla-mensual.component';
 import { calcular } from '../../core/stats';
+import { ExportarComponent } from '../../components/exportar.component';
+import { reporteIglesia, slug } from '../../core/reportes';
 
 @Component({
   selector: 'app-iglesia',
@@ -55,6 +57,7 @@ import { calcular } from '../../core/stats';
     IonToolbar,
     CabeceraComponent,
     TablaMensualComponent,
+    ExportarComponent,
   ],
   template: `
     <app-cabecera [titulo]="iglesia()?.nombre || 'Iglesia'" [atras]="auth.esAdmin() ? '/admin/iglesias' : '/inicio'"></app-cabecera>
@@ -135,6 +138,7 @@ import { calcular } from '../../core/stats';
                 <ion-select-option [value]="a">{{ a }}</ion-select-option>
               }
             </ion-select>
+            <app-exportar [reporte]="reporte()"></app-exportar>
           </div>
 
           <div class="tarjeta">
@@ -345,6 +349,26 @@ export class IglesiaPage {
 
   /** Movimientos del año elegido. */
   listaAnio = computed(() => this.resumen().lista.filter((m) => m.anio === this.anio()));
+
+  /** Reporte de esta iglesia para descargar en Excel o PDF. */
+  reporte = computed(() => {
+    const ig = this.iglesia();
+    const rm = this.resumenMes();
+    if (!ig || !rm) return null;
+    const r = this.resumen();
+    return reporteIglesia({
+      iglesia: ig.nombre,
+      sector: this.sector()?.nombre ?? '',
+      fraternidad: nombreFrat(this.frat()),
+      anio: this.anio(),
+      resumen: rm,
+      actual: r.actual,
+      base: r.base,
+      movs: this.listaAnio(),
+      bauts: this.listaBaut(),
+      archivo: `reporte-${slug(ig.nombre)}-${this.frat()}-${this.anio()}`,
+    });
+  });
 
   totales = computed(() => {
     const out: Record<string, number> = {};
