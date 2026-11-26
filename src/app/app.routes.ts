@@ -1,0 +1,36 @@
+import { Routes } from '@angular/router';
+import { adminGuard, authGuard, fratGuard } from './core/guards';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+  {
+    path: 'login',
+    loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'inicio',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/dashboard/dashboard.page').then((m) => m.DashboardPage),
+  },
+  {
+    path: 'fraternidad/:frat',
+    canActivate: [fratGuard],
+    loadComponent: () => import('./pages/fraternidad/fraternidad.page').then((m) => m.FraternidadPage),
+  },
+  {
+    path: 'iglesia/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/iglesia/iglesia.page').then((m) => m.IglesiaPage),
+  },
+  {
+    path: 'admin/iglesias',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin-iglesias/admin-iglesias.page').then((m) => m.AdminIglesiasPage),
+  },
+  {
+    path: 'admin/usuarios',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin-usuarios/admin-usuarios.page').then((m) => m.AdminUsuariosPage),
+  },
+  { path: '**', redirectTo: 'inicio' },
+];

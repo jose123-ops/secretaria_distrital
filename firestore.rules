@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Funciones auxiliares ----
+    function logueado() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function perfil() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function activo() {
+      return logueado() && perfil().get('activo', true) != false;
+    }
+    function esAdmin() {
+      return activo() && perfil().rol == 'admin';
+    }
+    // Secretario de fraternidad: solo puede tocar datos de SU fraternidad
+    function esDeFrat(f) {
+      return activo() && perfil().rol == 'secretario' && perfil().fraternidad == f;
+    }
+
+    // ---- Usuarios ----
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || esAdmin());
+      allow write: if esAdmin();
+    }
+
+    // ---- Estructura del distrito (solo la administra el secretario general) ----
+    match /sectores/{id} {
+      allow read: if activo();
+      allow write: if esAdmin();
+    }
+    match /iglesias/{id} {
+      allow read: if activo();
+      allow write: if esAdmin();
+    }
+
+    // ---- Miembros base por iglesia y fraternidad ----
+    match /bases/{id} {
+      allow read: if esAdmin() || esDeFrat(resource.data.fraternidad);
+      allow create: if esAdmin() || esDeFrat(request.resource.data.fraternidad);
+      allow update: if esAdmin()
+        || (esDeFrat(resource.data.fraternidad) && request.resource.data.fraternidad == resource.data.fraternidad);
+      allow delete: if esAdmin() || esDeFrat(resource.data.fraternidad);
+    }
+
+    // ---- Bautizados con el Espíritu Santo ----
+    match /bautismos/{id} {
+      allow read: if esAdmin() || esDeFrat(resource.data.fraternidad);
+      allow create: if esAdmin() || esDeFrat(request.resource.data.fraternidad);
+      allow update: if esAdmin()
+        || (esDeFrat(resource.data.fraternidad) && request.resource.data.fraternidad == resource.data.fraternidad);
+      allow delete: if esAdmin() || esDeFrat(resource.data.fraternidad);
+    }
+
+    // ---- Entradas y salidas de miembros ----
+    match /movimientos/{id} {
+      allow read: if esAdmin() || esDeFrat(resource.data.fraternidad);
+      allow create: if esAdmin() || esDeFrat(request.resource.data.fraternidad);
+      allow update: if esAdmin()
+        || (esDeFrat(resource.data.fraternidad) && request.resource.data.fraternidad == resource.data.fraternidad);
+      allow delete: if esAdmin() || esDeFrat(resource.data.fraternidad);
+    }
+  }
+}
