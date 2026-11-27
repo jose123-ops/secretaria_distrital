@@ -24,22 +24,52 @@ export const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'S
 
 export const PALETA = ['#1B4F72', '#E67E22', '#2E9E5B', '#7B1FA2', '#C2185B', '#00838F', '#8D6E63', '#546E7A'];
 
-export const MOTIVOS_ENTRADA = [
-    'bautizado',
-  'Recibido de otra iglesia del mismo nombre',
-  'Recibido de otro distrito',
-  'Reconciliado',
-  'Recibido de otra fraternidad',
-  'Otro',
+/**
+ * Motivos de entrada y salida. Cada uno corresponde a una fila del Informe Estadístico Consolidado.
+ * `alias` reconoce los motivos que se usaban antes, para que los registros viejos sigan contando.
+ */
+export interface MotivoDef {
+  id: string;
+  tipo: 'entrada' | 'salida';
+  texto: string;
+  alias?: string[];
+}
+
+export const CATALOGO_MOTIVOS: MotivoDef[] = [
+  // Entradas: crecimientos regulares
+  { id: 'bautizado_agua', tipo: 'entrada', texto: 'Bautizado en agua', alias: ['Conversión / bautismo'] },
+  { id: 'restaurado', tipo: 'entrada', texto: 'Restaurado', alias: ['Reconciliado'] },
+  { id: 'extranjero', tipo: 'entrada', texto: 'Recibido del extranjero' },
+  { id: 'otros_mov_in', tipo: 'entrada', texto: 'Recibido de otros movimientos' },
+  // Entradas: movimientos internos
+  { id: 'int_mismo_in', tipo: 'entrada', texto: 'Recibido de iglesia del mismo distrito', alias: ['Traslado de otra iglesia'] },
+  { id: 'int_otro_in', tipo: 'entrada', texto: 'Recibido de otro distrito' },
+  { id: 'int_frat_in', tipo: 'entrada', texto: 'Recibido de otra fraternidad', alias: ['Paso de otra fraternidad'] },
+  { id: 'int_otros_in', tipo: 'entrada', texto: 'Otros aumentos', alias: ['Otro'] },
+  { id: 'int_ajuste_in', tipo: 'entrada', texto: 'Ajuste de membresía (aumento)' },
+  // Salidas: pérdidas regulares
+  { id: 'perd_adulterio', tipo: 'salida', texto: 'Adulterio' },
+  { id: 'perd_fornicacion', tipo: 'salida', texto: 'Fornicación' },
+  { id: 'perd_inasistencia', tipo: 'salida', texto: 'Inasistencia', alias: ['Se apartó'] },
+  { id: 'perd_fallecimiento', tipo: 'salida', texto: 'Fallecimiento' },
+  { id: 'perd_otras', tipo: 'salida', texto: 'Otras causas', alias: ['Disciplina', 'Otro'] },
+  { id: 'perd_pais', tipo: 'salida', texto: 'Trasladado a otro país' },
+  { id: 'perd_mov', tipo: 'salida', texto: 'Se fue a otros movimientos' },
+  // Salidas: movimientos internos
+  { id: 'int_mismo_out', tipo: 'salida', texto: 'Trasladado a otra iglesia del mismo distrito', alias: ['Traslado a otra iglesia'] },
+  { id: 'int_otro_out', tipo: 'salida', texto: 'Trasladado a iglesia de otro distrito' },
+  { id: 'int_frat_out', tipo: 'salida', texto: 'Trasladado a otra fraternidad', alias: ['Paso a otra fraternidad'] },
+  { id: 'int_ajuste_out', tipo: 'salida', texto: 'Ajuste de membresía (disminución)' },
 ];
 
-export const MOTIVOS_SALIDA = [
-    'Traslado a otra iglesia del mismo distrito',
-  'Traslado a otra iglesia del otro distrito',
-  'Excumulgacion',
-  'Fallecimiento',
-  'Otro',
-];
+export const MOTIVOS_ENTRADA = CATALOGO_MOTIVOS.filter((m) => m.tipo === 'entrada').map((m) => m.texto);
+export const MOTIVOS_SALIDA = CATALOGO_MOTIVOS.filter((m) => m.tipo === 'salida').map((m) => m.texto);
+
+/** Fila del informe consolidado a la que pertenece un movimiento (reconoce también motivos antiguos). */
+export function categoriaDe(m: { tipo: 'entrada' | 'salida'; motivo: string }): string {
+  const def = CATALOGO_MOTIVOS.find((c) => c.tipo === m.tipo && (c.texto === m.motivo || (c.alias ?? []).includes(m.motivo)));
+  return def?.id ?? (m.tipo === 'entrada' ? 'int_otros_in' : 'perd_otras');
+}
 
 export interface Perfil {
   uid: string;
@@ -68,6 +98,7 @@ export interface Base {
   iglesiaId: string;
   fraternidad: Fraternidad;
   cantidad: number;
+  espiritu?: number; // de los miembros base, cuántos tienen el Espíritu Santo
 }
 
 /** Miembros bautizados con el Espíritu Santo (solo cantidades, sin nombres). */
@@ -89,6 +120,7 @@ export interface Movimiento {
   fraternidad: Fraternidad;
   tipo: 'entrada' | 'salida';
   cantidad: number; // cuántos miembros entraron o salieron (sin nombres)
+  conEspiritu?: number; // de esa cantidad, cuántos tienen el Espíritu Santo
   motivo: string;
   fecha: string; // yyyy-mm-dd
   anio: number;

@@ -18,6 +18,7 @@ const MESES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Jul
               <th>Salidas</th>
               <th>Balance</th>
               <th>Miembros al cierre</th>
+              <th>Con Espíritu Santo al cierre</th>
               <th>Bautizados Espíritu Santo</th>
             </tr>
           </thead>
@@ -28,6 +29,7 @@ const MESES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Jul
               <td></td>
               <td></td>
               <td>{{ resumen.inicioAnio }}</td>
+              <td>{{ resumen.espInicioAnio }}</td>
               <td></td>
             </tr>
             @for (f of filas; track f.mes) {
@@ -37,6 +39,7 @@ const MESES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Jul
                 <td>{{ f.sal }}</td>
                 <td>{{ f.bal > 0 ? '+' : '' }}{{ f.bal }}</td>
                 <td>{{ f.cierre }}</td>
+                <td>{{ f.esp }}</td>
                 <td>{{ f.baut }}</td>
               </tr>
             }
@@ -46,6 +49,7 @@ const MESES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Jul
               <td>{{ resumen.salidas }}</td>
               <td>{{ resumen.neto > 0 ? '+' : '' }}{{ resumen.neto }}</td>
               <td>{{ resumen.cierreMes[11] }}</td>
+              <td>{{ resumen.espCierreMes[11] }}</td>
               <td>{{ resumen.bautAnio }}</td>
             </tr>
           </tbody>
@@ -67,6 +71,7 @@ export class TablaMensualComponent {
       sal: r.salMes[i],
       bal: r.entMes[i] - r.salMes[i],
       cierre: r.cierreMes[i],
+      esp: r.espCierreMes[i],
       baut: r.bautMes[i],
     }));
   }

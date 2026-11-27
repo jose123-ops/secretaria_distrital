@@ -76,14 +76,14 @@ function graficoBautizados(r: Resumen, anio: number): ReporteGrafico {
 }
 
 function tablaMensual(r: Resumen, anio: number): ReporteSeccion {
-  const filas: Celda[][] = [['Al iniciar ' + anio, '', '', '', r.inicioAnio, '']];
+  const filas: Celda[][] = [['Al iniciar ' + anio, '', '', '', r.inicioAnio, r.inicioAnio, '']];
   MESES_LARGO.forEach((mes, i) => {
-    filas.push([mes, r.entMes[i], r.salMes[i], r.entMes[i] - r.salMes[i], r.cierreMes[i], r.bautMes[i]]);
+    filas.push([mes, r.entMes[i], r.salMes[i], r.entMes[i] - r.salMes[i], r.cierreMes[i], r.espCierreMes[i], r.bautMes[i]]);
   });
-  filas.push(['Total ' + anio, r.entradas, r.salidas, r.neto, r.cierreMes[11], r.bautAnio]);
+  filas.push(['Total ' + anio, r.entradas, r.salidas, r.neto, r.cierreMes[11], r.espCierreMes[11], r.bautAnio]);
   return {
     titulo: 'Registro mensual ' + anio,
-    columnas: ['Mes', 'Entradas', 'Salidas', 'Balance', 'Miembros al cierre', 'Bautizados Espíritu Santo'],
+    columnas: ['Mes', 'Entradas', 'Salidas', 'Balance', 'Miembros al cierre', 'Con Espíritu Santo al cierre', 'Bautizados Espíritu Santo'],
     filas,
   };
 }
@@ -168,6 +168,7 @@ export function reporteDistrito(
       ['Entradas ' + o.anio, r.entradas],
       ['Salidas ' + o.anio, r.salidas],
       ['Balance del año', r.neto],
+      ['Miembros con el Espíritu Santo (actual)', r.espTotal],
       ['Bautizados con el Espíritu Santo ' + o.anio, r.bautAnio],
       ['Bautizados registrados (total histórico)', r.bautTotal],
       ['Iglesias', r.numIglesias],
@@ -199,6 +200,7 @@ export function reporteIglesia(o: {
     archivo: o.archivo,
     resumen: [
       ['Miembros actuales', o.actual],
+      ['Miembros con el Espíritu Santo (actual)', o.resumen.espTotal],
       ['Miembros base', o.base],
       ['Entradas ' + o.anio, o.resumen.entradas],
       ['Salidas ' + o.anio, o.resumen.salidas],

@@ -19,6 +19,7 @@ import {
   IonSpinner,
   IonTextarea,
   IonTitle,
+  IonToggle,
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { CabeceraComponent } from '../../components/cabecera.component';
@@ -54,6 +55,7 @@ import { reporteIglesia, slug } from '../../core/reportes';
     IonSpinner,
     IonTextarea,
     IonTitle,
+    IonToggle,
     IonToolbar,
     CabeceraComponent,
     TablaMensualComponent,
@@ -91,6 +93,7 @@ import { reporteIglesia, slug } from '../../core/reportes';
             <div class="kpi">
               <span>Miembros base</span>
               <strong>{{ resumen().base }}</strong>
+              <span>({{ resumen().baseEsp }} con Espíritu Santo)</span>
               <ion-button size="small" fill="clear" (click)="editarBase()">
                 <ion-icon slot="start" name="create-outline"></ion-icon>
                 Cambiar
@@ -103,6 +106,10 @@ import { reporteIglesia, slug } from '../../core/reportes';
             <div class="kpi">
               <span>Salidas</span>
               <strong class="neg">−{{ resumen().sal }}</strong>
+            </div>
+            <div class="kpi">
+              <span>Con Espíritu Santo</span>
+              <strong>{{ resumen().esp }}</strong>
             </div>
             <div class="kpi">
               <span>Bautizados Espíritu Santo {{ anio() }}</span>
@@ -162,6 +169,9 @@ import { reporteIglesia, slug } from '../../core/reportes';
                     <ion-label class="ion-text-wrap">
                       <h2>{{ m.tipo === 'entrada' ? '+' : '−' }}{{ m.cantidad || 1 }} {{ (m.cantidad || 1) === 1 ? 'miembro' : 'miembros' }}</h2>
                       <p>{{ m.tipo === 'entrada' ? 'Entrada' : 'Salida' }} · {{ m.motivo }} · {{ fecha(m.fecha) }}</p>
+                      @if (m.conEspiritu) {
+                        <p>Con Espíritu Santo: {{ m.conEspiritu }}</p>
+                      }
                       @if (m.nota) {
                         <p>{{ m.nota }}</p>
                       }
@@ -223,6 +233,22 @@ import { reporteIglesia, slug } from '../../core/reportes';
               [(ngModel)]="form.cantidad"
               style="margin-bottom:14px"
             ></ion-input>
+            @if (cantidadUno()) {
+              <ion-item lines="none" style="margin-bottom:14px">
+                <ion-toggle [checked]="form.conEspiritu === 1" (ionChange)="form.conEspiritu = $event.detail.checked ? 1 : 0">¿Tiene el Espíritu Santo?</ion-toggle>
+              </ion-item>
+            } @else {
+              <ion-input
+                [label]="etiquetaEsp()"
+                label-placement="stacked"
+                fill="outline"
+                type="number"
+                min="0"
+                inputmode="numeric"
+                [(ngModel)]="form.conEspiritu"
+                style="margin-bottom:14px"
+              ></ion-input>
+            }
             <ion-input label="Fecha" label-placement="stacked" fill="outline" type="date" [(ngModel)]="form.fecha" style="margin-bottom:14px"></ion-input>
             <ion-select
               label="Motivo"
@@ -311,8 +337,18 @@ export class IglesiaPage {
   anios = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i);
 
   modal = signal<'entrada' | 'salida' | null>(null);
-  form: { cantidad: any; fecha: string; motivo: string; nota: string } = { cantidad: 1, fecha: hoyISO(), motivo: '', nota: '' };
+  form: { cantidad: any; conEspiritu: any; fecha: string; motivo: string; nota: string } = { cantidad: 1, conEspiritu: 0, fecha: hoyISO(), motivo: '', nota: '' };
   motivos = computed(() => (this.modal() === 'entrada' ? MOTIVOS_ENTRADA : MOTIVOS_SALIDA));
+
+  cantidadUno() {
+    return Math.floor(Number(this.form.cantidad)) === 1;
+  }
+
+  etiquetaEsp() {
+    return this.modal() === 'entrada'
+      ? '¿Cuántos de los que entran tienen el Espíritu Santo?'
+      : '¿Cuántos de los que salen tienen el Espíritu Santo?';
+  }
 
   constructor() {
     const permitidas = this.auth.fraternidades();
@@ -322,13 +358,19 @@ export class IglesiaPage {
   }
 
   private calc(f: string) {
-    const base = Number(this.bases().find((b) => b.fraternidad === f)?.cantidad ?? 0);
+    const b0 = this.bases().find((b) => b.fraternidad === f);
+    const base = Number(b0?.cantidad ?? 0);
+    const baseEsp = Number(b0?.espiritu ?? 0);
     const lista = this.movs()
       .filter((m) => m.fraternidad === f)
       .sort((a, b) => b.fecha.localeCompare(a.fecha));
     const ent = lista.filter((m) => m.tipo === 'entrada').reduce((t, m) => t + (Number(m.cantidad) || 1), 0);
     const sal = lista.filter((m) => m.tipo === 'salida').reduce((t, m) => t + (Number(m.cantidad) || 1), 0);
-    return { base, ent, sal, actual: base + ent - sal, lista };
+    const espMovs = lista.reduce((t, m) => t + (m.tipo === 'entrada' ? 1 : -1) * (Number(m.conEspiritu) || 0), 0);
+    const espBaut = this.bauts()
+      .filter((b) => b.fraternidad === f)
+      .reduce((t, b) => t + (Number(b.cantidad) || 0), 0);
+    return { base, baseEsp, ent, sal, actual: base + ent - sal, esp: baseEsp + espMovs + espBaut, lista };
   }
 
   resumen = computed(() => this.calc(this.frat()));
@@ -409,8 +451,19 @@ export class IglesiaPage {
       this.ui.toast('Escribe un número válido', 'warning');
       return;
     }
+    const ve = await this.ui.entrada('Con el Espíritu Santo', {
+      tipo: 'number',
+      valor: String(r.baseEsp),
+      mensaje: `De esos ${Math.round(n)} miembros base, ¿cuántos tienen el Espíritu Santo?`,
+    });
+    if (ve === null) return;
+    const e = Number(ve);
+    if (!Number.isFinite(e) || e < 0 || e > n) {
+      this.ui.toast('Los que tienen el Espíritu Santo deben estar entre 0 y ' + Math.round(n), 'warning');
+      return;
+    }
     try {
-      await this.data.guardarBase(this.id, this.frat(), Math.round(n));
+      await this.data.guardarBase(this.id, this.frat(), Math.round(n), Math.round(e));
       await this.cargar();
     } catch (e) {
       console.error(e);
@@ -419,7 +472,7 @@ export class IglesiaPage {
   }
 
   abrir(tipo: 'entrada' | 'salida') {
-    this.form = { cantidad: 1, fecha: hoyISO(), motivo: '', nota: '' };
+    this.form = { cantidad: 1, conEspiritu: 0, fecha: hoyISO(), motivo: '', nota: '' };
     this.modal.set(tipo);
   }
 
@@ -431,6 +484,11 @@ export class IglesiaPage {
       this.ui.toast('Escribe la cantidad (1 o más), la fecha y el motivo', 'warning');
       return;
     }
+    const esp = Math.floor(Number(this.form.conEspiritu) || 0);
+    if (esp < 0 || esp > cant) {
+      this.ui.toast(`Los que tienen el Espíritu Santo deben ser entre 0 y ${cant}`, 'warning');
+      return;
+    }
     this.guardando.set(true);
     try {
       await this.data.agregarMovimiento({
@@ -438,6 +496,7 @@ export class IglesiaPage {
         fraternidad: this.frat(),
         tipo,
         cantidad: cant,
+        conEspiritu: esp,
         motivo: this.form.motivo,
         fecha: this.form.fecha,
         nota: (this.form.nota || '').trim(),

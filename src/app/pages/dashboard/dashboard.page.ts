@@ -84,6 +84,10 @@ import { Datos, calcular } from '../../core/stats';
                 <strong [class.pos]="r.neto >= 0" [class.neg]="r.neto < 0">{{ r.neto > 0 ? '+' : '' }}{{ r.neto }}</strong>
               </div>
               <div class="kpi">
+                <span>Miembros con Espíritu Santo</span>
+                <strong>{{ r.espTotal }}</strong>
+              </div>
+              <div class="kpi">
                 <span>Bautizados Espíritu Santo {{ anio() }}</span>
                 <strong>{{ r.bautAnio }}</strong>
               </div>

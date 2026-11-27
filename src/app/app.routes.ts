@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/dashboard/dashboard.page').then((m) => m.DashboardPage),
   },
   {
+    path: 'informe',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/informe/informe.page').then((m) => m.InformePage),
+  },
+  {
     path: 'fraternidad/:frat',
     canActivate: [fratGuard],
     loadComponent: () => import('./pages/fraternidad/fraternidad.page').then((m) => m.FraternidadPage),

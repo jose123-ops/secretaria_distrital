@@ -97,6 +97,50 @@ export function calcular(d: Datos, frats: string[], anio: number) {
     cierreMes.push(acumulado);
   }
 
+  // Miembros con el Espíritu Santo (existencia): base + entradas con E.S. - salidas con E.S. + bautizados nuevos
+  const mesIdx = (mes: number) => Math.min(Math.max((mes || 1) - 1, 0), 11);
+  const espIgl = new Map<string, number>();
+  const addEsp = (iid: string, n: number) => espIgl.set(iid, (espIgl.get(iid) || 0) + n);
+  let espTotal = 0;
+  let espInicioAnio = 0;
+  const espAumMes: number[] = Array(12).fill(0);
+  const espDisMes: number[] = Array(12).fill(0);
+  for (const b of d.bases) {
+    if (set.has(b.fraternidad) && sectorDe.has(b.iglesiaId)) {
+      const n = Number(b.espiritu) || 0;
+      espTotal += n;
+      espInicioAnio += n;
+      addEsp(b.iglesiaId, n);
+    }
+  }
+  for (const m of d.movs) {
+    if (!set.has(m.fraternidad) || !sectorDe.has(m.iglesiaId)) continue;
+    const n = Number(m.conEspiritu) || 0;
+    if (!n) continue;
+    const signo = m.tipo === 'entrada' ? 1 : -1;
+    espTotal += signo * n;
+    addEsp(m.iglesiaId, signo * n);
+    if (m.anio < anio) espInicioAnio += signo * n;
+    else if (m.anio === anio) {
+      if (signo > 0) espAumMes[mesIdx(m.mes)] += n;
+      else espDisMes[mesIdx(m.mes)] += n;
+    }
+  }
+  for (const b of d.bautismos ?? []) {
+    if (!set.has(b.fraternidad) || !sectorDe.has(b.iglesiaId)) continue;
+    const n = Number(b.cantidad) || 0;
+    espTotal += n;
+    addEsp(b.iglesiaId, n);
+    if (b.anio < anio) espInicioAnio += n;
+    else if (b.anio === anio) espAumMes[mesIdx(b.mes)] += n;
+  }
+  const espCierreMes: number[] = [];
+  let espAcum = espInicioAnio;
+  for (let i = 0; i < 12; i++) {
+    espAcum += espAumMes[i] - espDisMes[i];
+    espCierreMes.push(espAcum);
+  }
+
   const iglesias = d.iglesias.map((i) => ({
     id: i.id,
     nombre: i.nombre,
@@ -106,6 +150,7 @@ export function calcular(d: Datos, frats: string[], anio: number) {
     entradas: entIgl.get(i.id) || 0,
     salidas: salIgl.get(i.id) || 0,
     bautizados: bautIgl.get(i.id) || 0,
+    espiritu: espIgl.get(i.id) || 0,
   }));
 
   const sectores = d.sectores.map((s) => {
@@ -118,6 +163,7 @@ export function calcular(d: Datos, frats: string[], anio: number) {
       entradas: suma(its, 'entradas'),
       salidas: suma(its, 'salidas'),
       bautizados: suma(its, 'bautizados'),
+      espiritu: suma(its, 'espiritu'),
     };
   });
 
@@ -136,6 +182,11 @@ export function calcular(d: Datos, frats: string[], anio: number) {
     bautMes,
     bautAnio,
     bautTotal,
+    espTotal,
+    espInicioAnio,
+    espAumMes,
+    espDisMes,
+    espCierreMes,
     iglesias,
     sectores,
   };

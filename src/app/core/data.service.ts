@@ -98,8 +98,13 @@ export class DataService {
   }
 
   // ---------------- Miembros base y movimientos ----------------
-  async guardarBase(iglesiaId: string, fraternidad: Fraternidad, cantidad: number) {
-    await setDoc(doc(db, 'bases', `${iglesiaId}_${fraternidad}`), { iglesiaId, fraternidad, cantidad: Number(cantidad) });
+  async guardarBase(iglesiaId: string, fraternidad: Fraternidad, cantidad: number, espiritu: number) {
+    await setDoc(doc(db, 'bases', `${iglesiaId}_${fraternidad}`), {
+      iglesiaId,
+      fraternidad,
+      cantidad: Number(cantidad),
+      espiritu: Number(espiritu),
+    });
   }
 
   async agregarMovimiento(m: {
@@ -107,6 +112,7 @@ export class DataService {
     fraternidad: Fraternidad;
     tipo: 'entrada' | 'salida';
     cantidad: number;
+    conEspiritu: number;
     motivo: string;
     fecha: string;
     nota: string;

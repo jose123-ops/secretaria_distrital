@@ -2,7 +2,7 @@
 // Consola de Firebase > Configuración del proyecto > Tus apps > App web > "Configuración"
 export const environment = {
   firebase: {
-   apiKey: "AIzaSyCrP6aF4m2DdbEpXVUd_OB4FuNkZu6yO2k",
+  apiKey: "AIzaSyCrP6aF4m2DdbEpXVUd_OB4FuNkZu6yO2k",
   authDomain: "sistema-secretaria-distrital.firebaseapp.com",
   projectId: "sistema-secretaria-distrital",
   storageBucket: "sistema-secretaria-distrital.firebasestorage.app",

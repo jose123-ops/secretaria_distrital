@@ -199,6 +199,79 @@ ion-item.activo {
   color: var(--ion-color-danger);
 }
 
+/* ---------- Informe consolidado ---------- */
+.informe-tit {
+  text-align: center;
+  margin-bottom: 14px;
+  h2 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    color: #1f3864;
+  }
+  h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: #1f4e8c;
+  }
+  h4 {
+    margin: 0;
+    font-size: 15px;
+    color: #000;
+  }
+}
+table.informe {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  th {
+    background: #1f3864;
+    color: #fff;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  td {
+    border: 1px solid #d0d5db;
+    padding: 5px 8px;
+    text-align: center;
+  }
+  td:first-child {
+    text-align: left;
+  }
+  tr.e-seccion td {
+    color: #1f4e8c;
+    font-weight: 700;
+    background: #eef3f8;
+  }
+  tr.e-subseccion td {
+    color: #1f4e8c;
+    font-weight: 700;
+  }
+  tr.e-dato td:first-child,
+  tr.e-datoRojo td:first-child {
+    padding-left: 22px;
+  }
+  tr.e-datoRojo td {
+    color: #c00000;
+  }
+  tr.e-subtotal td {
+    color: #1f3864;
+    font-weight: 700;
+  }
+  tr.e-subtotalRojo td {
+    color: #c00000;
+    font-weight: 700;
+  }
+  tr.e-resultado td {
+    color: #843c0c;
+    font-weight: 700;
+  }
+  tr.e-total td {
+    color: #1f3864;
+    font-weight: 700;
+    background: #dde6f0;
+  }
+}
+
 /* ---------- Login ---------- */
 .fondo-login {
   --background: #1b4f72;
