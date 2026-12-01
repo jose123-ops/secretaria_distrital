@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard, fratGuard } from './core/guards';
+import { adminGuard, authGuard, estadisticasGuard, fratGuard, tesoreriaGuard } from './core/guards';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
@@ -9,12 +9,22 @@ export const routes: Routes = [
   },
   {
     path: 'inicio',
-    canActivate: [authGuard],
+    canActivate: [estadisticasGuard],
     loadComponent: () => import('./pages/dashboard/dashboard.page').then((m) => m.DashboardPage),
   },
   {
+    path: 'comparativo',
+    canActivate: [estadisticasGuard],
+    loadComponent: () => import('./pages/comparativo/comparativo.page').then((m) => m.ComparativoPage),
+  },
+  {
+    path: 'tesoreria',
+    canActivate: [tesoreriaGuard],
+    loadComponent: () => import('./pages/tesoreria/tesoreria.page').then((m) => m.TesoreriaPage),
+  },
+  {
     path: 'informe',
-    canActivate: [authGuard],
+    canActivate: [estadisticasGuard],
     loadComponent: () => import('./pages/informe/informe.page').then((m) => m.InformePage),
   },
   {
@@ -24,7 +34,7 @@ export const routes: Routes = [
   },
   {
     path: 'iglesia/:id',
-    canActivate: [authGuard],
+    canActivate: [estadisticasGuard],
     loadComponent: () => import('./pages/iglesia/iglesia.page').then((m) => m.IglesiaPage),
   },
   {

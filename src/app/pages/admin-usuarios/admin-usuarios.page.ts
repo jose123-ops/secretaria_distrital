@@ -22,7 +22,7 @@ import {
 import { CabeceraComponent } from '../../components/cabecera.component';
 import { AuthService } from '../../core/auth.service';
 import { DataService } from '../../core/data.service';
-import { FRATERNIDADES, Fraternidad, Perfil, nombreFrat } from '../../core/models';
+import { FRATERNIDADES, Fraternidad, Perfil, ROLES_TEXTO, Rol, nombreFrat } from '../../core/models';
 import { UiService } from '../../core/ui.service';
 
 @Component({
@@ -65,14 +65,14 @@ import { UiService } from '../../core/ui.service';
         }
 
         <div class="tarjeta">
-          <h3>Secretarios con acceso al sistema</h3>
+          <h3>Usuarios con acceso al sistema</h3>
           <ion-list lines="full">
             @for (u of usuarios(); track u.uid) {
               <ion-item>
                 <ion-label class="ion-text-wrap">
                   <h2>{{ u.nombre }} @if (u.activo === false) { <small>(desactivado)</small> }</h2>
                   <p>{{ u.email }}</p>
-                  <p>{{ u.rol === 'admin' ? 'Secretario General del Distrito (ve todo)' : 'Secretario de ' + nombre(u.fraternidad) }}</p>
+                  <p>{{ textoRol(u) }}</p>
                 </ion-label>
                 <div slot="end" class="fila-acciones">
                   <ion-button size="small" fill="clear" (click)="editar(u)" aria-label="Editar usuario">
@@ -124,10 +124,12 @@ import { UiService } from '../../core/ui.service';
 
             <ion-select label="Rol" label-placement="stacked" fill="outline" interface="popover" [(ngModel)]="form.rol" style="margin-bottom:14px">
               <ion-select-option value="secretario">Secretario de fraternidad</ion-select-option>
+              <ion-select-option value="tesorero">Tesorero de fraternidad</ion-select-option>
+              <ion-select-option value="tesorero_general">Tesorero General del Distrito</ion-select-option>
               <ion-select-option value="admin">Secretario General del Distrito</ion-select-option>
             </ion-select>
 
-            @if (form.rol === 'secretario') {
+            @if (form.rol === 'secretario' || form.rol === 'tesorero') {
               <ion-select
                 label="Fraternidad"
                 label-placement="stacked"
@@ -166,8 +168,14 @@ export class AdminUsuariosPage {
   abierto = signal(false);
   guardando = signal(false);
 
-  form: { uid: string; nombre: string; email: string; clave: string; rol: 'admin' | 'secretario'; fraternidad: Fraternidad | null; activo: boolean } =
+  form: { uid: string; nombre: string; email: string; clave: string; rol: Rol; fraternidad: Fraternidad | null; activo: boolean } =
     { uid: '', nombre: '', email: '', clave: '', rol: 'secretario', fraternidad: null, activo: true };
+
+  textoRol(u: Perfil) {
+    if (u.rol === 'secretario') return 'Secretario de ' + this.nombre(u.fraternidad);
+    if (u.rol === 'tesorero') return 'Tesorero de ' + this.nombre(u.fraternidad);
+    return ROLES_TEXTO[u.rol] ?? u.rol;
+  }
 
   nombre(id: string | null) {
     return id ? nombreFrat(id) : '—';
@@ -200,7 +208,7 @@ export class AdminUsuariosPage {
   async guardar() {
     const f = this.form;
     if (!f.nombre.trim()) return this.ui.toast('Escribe el nombre', 'warning');
-    if (f.rol === 'secretario' && !f.fraternidad) return this.ui.toast('Elige la fraternidad', 'warning');
+    if ((f.rol === 'secretario' || f.rol === 'tesorero') && !f.fraternidad) return this.ui.toast('Elige la fraternidad', 'warning');
     if (!f.uid && (!f.email.trim() || f.clave.length < 6)) {
       return this.ui.toast('Escribe un correo y una contraseña de al menos 6 caracteres', 'warning');
     }
@@ -213,7 +221,7 @@ export class AdminUsuariosPage {
         await this.data.actualizarUsuario(f.uid, {
           nombre: f.nombre.trim(),
           rol: f.rol,
-          fraternidad: f.rol === 'admin' ? null : f.fraternidad,
+          fraternidad: f.rol === 'admin' || f.rol === 'tesorero_general' ? null : f.fraternidad,
           activo: f.activo,
         });
       }

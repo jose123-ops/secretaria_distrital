@@ -71,11 +71,21 @@ export function categoriaDe(m: { tipo: 'entrada' | 'salida'; motivo: string }): 
   return def?.id ?? (m.tipo === 'entrada' ? 'int_otros_in' : 'perd_otras');
 }
 
+/** admin = Secretario General · secretario = de una fraternidad · tesorero_general = ve la tesorería de todas · tesorero = de una fraternidad */
+export type Rol = 'admin' | 'secretario' | 'tesorero_general' | 'tesorero';
+
+export const ROLES_TEXTO: Record<Rol, string> = {
+  admin: 'Secretario General del Distrito (ve todo)',
+  secretario: 'Secretario de fraternidad',
+  tesorero_general: 'Tesorero General del Distrito (tesorería de todas las fraternidades)',
+  tesorero: 'Tesorero de fraternidad',
+};
+
 export interface Perfil {
   uid: string;
   nombre: string;
   email: string;
-  rol: 'admin' | 'secretario';
+  rol: Rol;
   fraternidad: Fraternidad | null;
   activo: boolean;
 }

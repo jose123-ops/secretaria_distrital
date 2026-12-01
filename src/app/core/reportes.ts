@@ -76,7 +76,7 @@ function graficoBautizados(r: Resumen, anio: number): ReporteGrafico {
 }
 
 function tablaMensual(r: Resumen, anio: number): ReporteSeccion {
-  const filas: Celda[][] = [['Al iniciar ' + anio, '', '', '', r.inicioAnio, r.inicioAnio, '']];
+  const filas: Celda[][] = [['Al iniciar ' + anio, '', '', '', r.inicioAnio, r.espInicioAnio, '']];
   MESES_LARGO.forEach((mes, i) => {
     filas.push([mes, r.entMes[i], r.salMes[i], r.entMes[i] - r.salMes[i], r.cierreMes[i], r.espCierreMes[i], r.bautMes[i]]);
   });
@@ -277,14 +277,14 @@ export async function exportarExcel(rep: Reporte) {
 }
 
 /** Tamaño (en píxeles) con el que se dibuja cada gráfico para el PDF. */
-function medidasGrafico(g: ReporteGrafico) {
+export function medidasGrafico(g: ReporteGrafico) {
   if (g.tipo === 'doughnut') return { w: 560, h: 380 };
   if (g.horizontal) return { w: 1000, h: 460 };
   return { w: 1000, h: 380 };
 }
 
 /** Dibuja el gráfico fuera de pantalla con Chart.js y lo devuelve como imagen PNG. */
-async function imagenGrafico(g: ReporteGrafico): Promise<string> {
+export async function imagenGrafico(g: ReporteGrafico): Promise<string> {
   const { Chart, registerables } = await import('chart.js');
   Chart.register(...registerables);
 

@@ -58,7 +58,7 @@ export class LoginPage implements OnInit {
 
   async ngOnInit() {
     await this.auth.ready;
-    if (this.auth.perfil()) this.router.navigateByUrl('/inicio', { replaceUrl: true });
+    if (this.auth.perfil()) this.router.navigateByUrl(this.auth.inicioUrl(), { replaceUrl: true });
   }
 
   async entrar() {
@@ -70,7 +70,7 @@ export class LoginPage implements OnInit {
     this.cargando = true;
     try {
       await this.auth.login(this.email, this.clave);
-      this.router.navigateByUrl('/inicio', { replaceUrl: true });
+      this.router.navigateByUrl(this.auth.inicioUrl(), { replaceUrl: true });
     } catch (e: any) {
       if (e?.message === 'sin-perfil') {
         this.error = 'Tu usuario no tiene permisos en el sistema o está desactivado. Habla con el Secretario General.';

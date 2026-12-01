@@ -10,11 +10,20 @@ export class AuthService {
 
   esAdmin = computed(() => this.perfil()?.rol === 'admin');
 
-  /** Fraternidades a las que el usuario tiene acceso (admin: todas, secretario: solo la suya). */
+  /** Tesorero General o tesorero de una fraternidad (solo ven Tesorería). */
+  esTesorero = computed(() => this.perfil()?.rol === 'tesorero_general' || this.perfil()?.rol === 'tesorero');
+  /** Pueden ver las estadísticas de miembros. */
+  veEstadisticas = computed(() => this.perfil()?.rol === 'admin' || this.perfil()?.rol === 'secretario');
+  /** Pueden ver la tesorería (todos menos el secretario de fraternidad). */
+  veTesoreria = computed(() => !!this.perfil() && this.perfil()!.rol !== 'secretario');
+  /** Pantalla a la que entra cada rol. */
+  inicioUrl = computed(() => (this.esTesorero() ? '/tesoreria' : '/inicio'));
+
+  /** Fraternidades a las que el usuario tiene acceso (admin y tesorero general: todas; el resto, solo la suya). */
   fraternidades = computed<InfoFrat[]>(() => {
     const p = this.perfil();
     if (!p) return [];
-    return p.rol === 'admin' ? FRATERNIDADES : FRATERNIDADES.filter((f) => f.id === p.fraternidad);
+    return p.rol === 'admin' || p.rol === 'tesorero_general' ? FRATERNIDADES : FRATERNIDADES.filter((f) => f.id === p.fraternidad);
   });
 
   private resolverListo!: () => void;

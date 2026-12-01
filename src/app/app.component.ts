@@ -17,6 +17,7 @@ import {
 import { addIcons } from 'ionicons';
 import {
   addOutline,
+  cashOutline,
   arrowDownCircleOutline,
   arrowUpCircleOutline,
   businessOutline,
@@ -112,6 +113,7 @@ export class AppComponent {
   constructor() {
     addIcons({
       addOutline,
+      cashOutline,
       arrowDownCircleOutline,
       arrowUpCircleOutline,
       businessOutline,

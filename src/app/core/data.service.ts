@@ -19,7 +19,8 @@ import {
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
 import { auth, db } from './firebase';
-import { Base, Bautismo, Fraternidad, Iglesia, Movimiento, Perfil, Sector } from './models';
+import { Base, Bautismo, Fraternidad, Iglesia, Movimiento, Perfil, Rol, Sector } from './models';
+import { TesAporte, TesConfig, TesMov } from './tesoreria';
 import { Datos } from './stats';
 
 @Injectable({ providedIn: 'root' })
@@ -32,7 +33,7 @@ export class DataService {
    */
   private filtro(frat?: string): QueryConstraint[] {
     const p = this.authSvc.perfil();
-    if (p?.rol === 'secretario') return [where('fraternidad', '==', p.fraternidad)];
+    if (p?.rol === 'secretario' || p?.rol === 'tesorero') return [where('fraternidad', '==', p.fraternidad)];
     if (frat && frat !== 'todas') return [where('fraternidad', '==', frat)];
     return [];
   }
@@ -183,6 +184,57 @@ export class DataService {
     }
   }
 
+  // ---------------- Tesorería ----------------
+  async tesConfig(frat: string): Promise<TesConfig[]> {
+    const s = await getDocs(query(collection(db, 'tes_config'), where('fraternidad', '==', frat)));
+    return s.docs.map((d) => ({ id: d.id, ...(d.data() as any) }) as TesConfig);
+  }
+
+  async tesAportes(frat: string): Promise<TesAporte[]> {
+    const s = await getDocs(query(collection(db, 'tes_aportes'), where('fraternidad', '==', frat)));
+    return s.docs.map((d) => ({ id: d.id, ...(d.data() as any) }) as TesAporte);
+  }
+
+  async tesMovs(frat: string): Promise<TesMov[]> {
+    const s = await getDocs(query(collection(db, 'tes_movs'), where('fraternidad', '==', frat)));
+    return s.docs.map((d) => ({ id: d.id, ...(d.data() as any) }) as TesMov);
+  }
+
+  async guardarSaldoInicial(frat: string, anio: number, saldoInicial: number) {
+    await setDoc(doc(db, 'tes_config', `${frat}_${anio}`), { fraternidad: frat, anio, saldoInicial: Number(saldoInicial) });
+  }
+
+  /** Guarda lo capturado de un mes (20% u ofrenda misionera) para varias iglesias a la vez. */
+  async guardarAportesMes(
+    frat: string,
+    anio: number,
+    tipo: 'veinte' | 'om',
+    mes: number,
+    filas: { iglesiaId: string; meses: number[] }[]
+  ) {
+    const batch = writeBatch(db);
+    for (const f of filas) {
+      const meses = f.meses.slice();
+      meses[mes - 1] = Number(meses[mes - 1]) || 0;
+      batch.set(doc(db, 'tes_aportes', `${frat}_${anio}_${tipo}_${f.iglesiaId}`), {
+        fraternidad: frat,
+        anio,
+        tipo,
+        iglesiaId: f.iglesiaId,
+        meses,
+      });
+    }
+    await batch.commit();
+  }
+
+  async agregarTesMov(m: { fraternidad: string; anio: number; mes: number; tipo: 'ingreso' | 'egreso'; concepto: string; monto: number; nota: string }) {
+    await addDoc(collection(db, 'tes_movs'), { ...m, creadoPor: this.authSvc.perfil()?.uid ?? '', creado: serverTimestamp() });
+  }
+
+  async eliminarTesMov(id: string) {
+    await deleteDoc(doc(db, 'tes_movs', id));
+  }
+
   // ---------------- Usuarios (solo admin) ----------------
   async usuarios(): Promise<Perfil[]> {
     const s = await getDocs(collection(db, 'users'));
@@ -195,7 +247,7 @@ export class DataService {
    * Crea el usuario en Firebase Auth usando una app secundaria, para que
    * la sesión del administrador no se cierre.
    */
-  async crearUsuario(u: { nombre: string; email: string; clave: string; rol: 'admin' | 'secretario'; fraternidad: Fraternidad | null }) {
+  async crearUsuario(u: { nombre: string; email: string; clave: string; rol: Rol; fraternidad: Fraternidad | null }) {
     const secundaria = initializeApp(environment.firebase, 'secundaria-' + Date.now());
     try {
       const authSec = getAuth(secundaria);
@@ -205,7 +257,7 @@ export class DataService {
         nombre: u.nombre,
         email: u.email.trim(),
         rol: u.rol,
-        fraternidad: u.rol === 'admin' ? null : u.fraternidad,
+        fraternidad: u.rol === 'admin' || u.rol === 'tesorero_general' ? null : u.fraternidad,
         activo: true,
       });
     } finally {

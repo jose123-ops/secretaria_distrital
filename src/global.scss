@@ -272,6 +272,139 @@ table.informe {
   }
 }
 
+/* ---------- Comparativo por congregación ---------- */
+table.comparativo {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  th {
+    color: #1f4e8c;
+    padding: 8px;
+    text-align: center;
+    border-bottom: 1px solid #2e75b6;
+  }
+  td {
+    padding: 6px 8px;
+    text-align: center;
+    border-bottom: 1px solid #2e75b6;
+  }
+  th:nth-child(1),
+  td:nth-child(1),
+  th:nth-child(2),
+  td:nth-child(2) {
+    text-align: left;
+  }
+  td.rojo {
+    color: #c00000;
+  }
+  tr.total td {
+    font-weight: 700;
+    border-top: 2px solid #2e75b6;
+  }
+}
+
+/* ---------- Tesorería ---------- */
+.botones-exportar {
+  display: flex;
+  gap: 8px;
+  align-self: flex-end;
+}
+.tes-hero {
+  color: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: space-between;
+  align-items: flex-end;
+  .tes-hero-principal {
+    span {
+      display: block;
+      font-size: 14px;
+      opacity: 0.85;
+    }
+    strong {
+      display: block;
+      font-size: 38px;
+      line-height: 1.15;
+    }
+  }
+  .tes-hero-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    div {
+      min-width: 110px;
+    }
+    span {
+      display: block;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    b {
+      font-size: 17px;
+    }
+    a {
+      display: block;
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      opacity: 0.9;
+    }
+  }
+}
+.tabla.tes-grid {
+  font-size: 12.5px;
+  th,
+  td {
+    padding: 6px 8px;
+  }
+  td:first-child {
+    position: sticky;
+    left: 0;
+    background: #fff;
+    min-width: 170px;
+    white-space: normal;
+  }
+}
+.captura {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .captura {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+  }
+}
+.captura-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  span {
+    flex: 1;
+    font-size: 14px;
+  }
+  ion-input {
+    flex: 0 0 130px;
+    --padding-start: 8px;
+    min-height: 40px;
+  }
+}
+.captura-pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #e3e8ee;
+}
+
 /* ---------- Login ---------- */
 .fondo-login {
   --background: #1b4f72;
