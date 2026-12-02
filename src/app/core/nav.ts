@@ -20,7 +20,7 @@ export function navItems(p: Perfil | null): NavItem[] {
   items.push({ texto: 'Informe', url: '/informe', icono: 'document-text-outline' });
   items.push({ texto: 'Comparativo', url: '/comparativo', icono: 'swap-horizontal-outline' });
   if (p.rol === 'admin') {
-    items.push({ texto: 'Tesorería', url: '/tesoreria', icono: 'cash-outline' });
+    /*items.push({ texto: 'Tesorería', url: '/tesoreria', icono: 'cash-outline' });*/
     items.push({ texto: 'Iglesias', url: '/admin/iglesias', icono: 'business-outline' });
     items.push({ texto: 'Usuarios', url: '/admin/usuarios', icono: 'people-outline' });
   }
